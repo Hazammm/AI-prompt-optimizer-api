@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚡ AI Prompt Optimizer API
+#  AI Prompt Optimizer API
 
 ### Rough prompt in. Sharp prompt out.
 
@@ -12,7 +12,7 @@
 
 </div>
 
-## 🎯 What it does
+##  What it does
 
 - **Rewrites** vague prompts for a goal you choose
 - **Explains** every change and why it helps
@@ -20,7 +20,7 @@
 - **Remembers** each result in a private history
 - **Costs nothing** by default, with no API key
 
-## 🔄 See it in action
+##  See it in action
 
 **Request**
 
@@ -47,7 +47,7 @@
 }
 ```
 
-## 🎨 Goals
+##  Goals
 
 | Goal | Best for |
 |---|---|
@@ -57,7 +57,7 @@
 | `coding` | Specifying inputs, outputs and edge cases |
 | `creative` | Setting tone, audience and style |
 
-## 🚀 Quick start
+##  Quick start
 
 **1. Clone the project**
 
@@ -111,7 +111,7 @@ uvicorn apps.main:app --reload
 
 </details>
 
-## 🧠 Choose your AI
+##  Choose your AI
 
 | | `local` (default) | `huggingface` |
 |---|---|---|
@@ -120,20 +120,20 @@ uvicorn apps.main:app --reload
 | **Runs on** | Your machine | Hugging Face providers |
 | **Default model** | `Qwen/Qwen2.5-1.5B-Instruct` | `Qwen/Qwen4-35B-A3B` |
 
-## 📡 Endpoints
+##  Endpoints
 
-| Method | Path | Purpose | Login |
-|---|---|---|:---:|
-| `POST` | `/api/v1/auth/register` | Create an account | |
-| `POST` | `/api/v1/auth/login` | Get an access token | |
-| `GET` | `/api/v1/auth/me` | View your account | 🔒 |
-| `POST` | `/api/v1/prompts/optimize` | Optimize a prompt | 🔒 |
-| `GET` | `/api/v1/prompts` | Browse your history | 🔒 |
-| `GET` | `/api/v1/prompts/{id}` | View one result | 🔒 |
-| `DELETE` | `/api/v1/prompts/{id}` | Delete one result | 🔒 |
-| `GET` | `/health` | Check API and database | |
+| Method | Path | Purpose | 
+|---|---|---|
+| `POST` | `/api/v1/auth/register` | Create an account | 
+| `POST` | `/api/v1/auth/login` | Get an access token | 
+| `GET` | `/api/v1/auth/me` | View your account | 
+| `POST` | `/api/v1/prompts/optimize` | Optimize a prompt | 
+| `GET` | `/api/v1/prompts` | Browse your history | 
+| `GET` | `/api/v1/prompts/{id}` | View one result | 
+| `DELETE` | `/api/v1/prompts/{id}` | Delete one result | 
+| `GET` | `/health` | Check API and database | 
 
-## ⚙️ Configuration
+##  Configuration
 
 | Variable | Needed | Default |
 |---|---|---|
@@ -147,7 +147,7 @@ uvicorn apps.main:app --reload
 | `ACCESS_TOKEN_MINUTES` | Optional | `60` |
 | `DAILY_OPTIMIZATION_LIMIT` | Optional | `50` per user |
 
-## 🛡️ Built in
+##  Built in
 
 - Argon2 password hashing and expiring JWT logins
 - History visible only to its owner
@@ -155,7 +155,7 @@ uvicorn apps.main:app --reload
 - Failed AI calls that never use up the limit
 - One consistent error format across the API
 
-## 🗂️ Project structure
+##  Project structure
 
 ```text
 apps/         Application entry point
@@ -169,7 +169,7 @@ services/     Business logic and AI providers
 tests/        Automated tests
 ```
 
-## 🧪 Testing
+##  Testing
 
 - Runs against real PostgreSQL, with AI models mocked
 - Needs its own database, because tests delete its users
@@ -182,6 +182,3 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-## 👤 Author
-
-- **Hazam Liaqat** · [@Hazammm](https://github.com/Hazammm)
