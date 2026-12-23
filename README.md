@@ -1,44 +1,105 @@
-# AI Prompt Optimizer API
+<div align="center">
 
-An API that rewrites rough prompts into better ones, explains each change, scores both versions and keeps a history for every user. Built with FastAPI, PostgreSQL and Hugging Face.
+# ⚡ AI Prompt Optimizer API
 
-By default it runs a small open model on your own machine, so it needs no API key and costs nothing.
+### Rough prompt in. Sharp prompt out.
 
-## Configuration
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![Hugging Face](https://img.shields.io/badge/Hugging%20Face-FFD21E?logo=huggingface&logoColor=black)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-Copy the template and fill in the values. `.env` is ignored by git.
+</div>
+
+## 🎯 What it does
+
+- **Rewrites** vague prompts for a goal you choose
+- **Explains** every change and why it helps
+- **Scores** the prompt before and after
+- **Remembers** each result in a private history
+- **Costs nothing** by default, with no API key
+
+## 🔄 See it in action
+
+**Request**
+
+```json
+{
+  "prompt": "write about cats",
+  "goal": "detailed"
+}
+```
+
+**Response** (illustrative, some fields omitted)
+
+```json
+{
+  "optimized_prompt": "Write a 500-word blog post about caring for cats, aimed at first-time owners...",
+  "changes": [
+    {
+      "change": "Added an audience and a length",
+      "reason": "Gives the model a clear target"
+    }
+  ],
+  "original_score": 35,
+  "optimized_score": 88
+}
+```
+
+## 🎨 Goals
+
+| Goal | Best for |
+|---|---|
+| `clarity` | Removing ambiguity (default) |
+| `concise` | Saying the same with fewer words |
+| `detailed` | Adding structure and constraints |
+| `coding` | Specifying inputs, outputs and edge cases |
+| `creative` | Setting tone, audience and style |
+
+## 🚀 Quick start
+
+**1. Clone the project**
+
+```bash
+git clone https://github.com/Hazammm/AI-prompt-optimizer-api.git
+cd AI-prompt-optimizer-api
+```
+
+**2. Create your settings file**
 
 ```bash
 cp .env.example .env
 ```
 
-| Variable | Required | Description |
-|---|---|---|
-| `DATABASE_URL` | Yes | PostgreSQL connection URL. Docker Compose sets this for you |
-| `POSTGRES_PASSWORD` | Docker only | Password for the bundled database, letters and numbers only |
-| `JWT_SECRET_KEY` | Yes | At least 32 characters, used to sign login tokens |
-| `ACCESS_TOKEN_MINUTES` | No | Login token lifetime, default `60` |
-| `AI_PROVIDER` | No | `local` (default, free) or `huggingface` (hosted, needs credits) |
-| `LOCAL_MODEL` | No | Model to run locally, default `Qwen/Qwen2.5-1.5B-Instruct` |
-| `HF_TOKEN` | Hosted only | Token with the "Make calls to Inference Providers" permission |
-| `HF_MODEL` | No | Hosted model, default `Qwen/Qwen4-35B-A3B` |
-| `DAILY_OPTIMIZATION_LIMIT` | No | Optimizations per user per UTC day, default `50` |
-
-Generate a secret key:
+**3. Generate a secret key**
 
 ```bash
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-## Run with Docker
+**4. Fill in `.env`**
+
+- `JWT_SECRET_KEY`: the key you just generated
+- `POSTGRES_PASSWORD`: any password made of letters and numbers
+
+**5. Launch**
 
 ```bash
 docker compose up --build
 ```
 
-## Run without Docker
+**6. Explore**
 
-You need Python 3.13 and a PostgreSQL database that matches `DATABASE_URL`.
+- Interactive docs: http://localhost:8000/docs
+- First optimization: slow, because it downloads a model of about 3 GB
+
+<details>
+<summary><b>Run without Docker</b></summary>
+
+- Requires Python 3.13 and a PostgreSQL database matching `DATABASE_URL`
+- On Windows, activate with `.venv\Scripts\activate`
+- Skip `requirements-local-ai.txt` when using hosted models
 
 ```bash
 python -m venv .venv
@@ -48,43 +109,72 @@ alembic upgrade head
 uvicorn apps.main:app --reload
 ```
 
-On Windows, activate with `.venv\Scripts\activate`. Skip `requirements-local-ai.txt` if you use the hosted provider.
+</details>
 
-The interactive docs are at http://localhost:8000/docs. The first local optimization downloads the model, about 3 GB, so it takes a while.
+## 🧠 Choose your AI
 
-## Endpoints
-
-| Method | Path | Description |
+| | `local` (default) | `huggingface` |
 |---|---|---|
-| `POST` | `/api/v1/auth/register` | Create an account |
-| `POST` | `/api/v1/auth/login` | Get an access token |
-| `GET` | `/api/v1/auth/me` | Current user |
-| `POST` | `/api/v1/prompts/optimize` | Optimize a prompt |
-| `GET` | `/api/v1/prompts` | List your history |
-| `GET` | `/api/v1/prompts/{id}` | Read one result |
-| `DELETE` | `/api/v1/prompts/{id}` | Delete one result |
-| `GET` | `/health` | API and database status |
+| **Cost** | Free | Paid credits |
+| **API key** | None | `HF_TOKEN` |
+| **Runs on** | Your machine | Hugging Face providers |
+| **Default model** | `Qwen/Qwen2.5-1.5B-Instruct` | `Qwen/Qwen4-35B-A3B` |
 
-Goals are `clarity`, `concise`, `detailed`, `coding` and `creative`.
+## 📡 Endpoints
 
-```bash
-curl http://localhost:8000/api/v1/prompts/optimize \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"prompt": "write about cats", "goal": "detailed"}'
+| Method | Path | Purpose | Login |
+|---|---|---|:---:|
+| `POST` | `/api/v1/auth/register` | Create an account | |
+| `POST` | `/api/v1/auth/login` | Get an access token | |
+| `GET` | `/api/v1/auth/me` | View your account | 🔒 |
+| `POST` | `/api/v1/prompts/optimize` | Optimize a prompt | 🔒 |
+| `GET` | `/api/v1/prompts` | Browse your history | 🔒 |
+| `GET` | `/api/v1/prompts/{id}` | View one result | 🔒 |
+| `DELETE` | `/api/v1/prompts/{id}` | Delete one result | 🔒 |
+| `GET` | `/health` | Check API and database | |
+
+## ⚙️ Configuration
+
+| Variable | Needed | Default |
+|---|---|---|
+| `JWT_SECRET_KEY` | Always, 32+ characters | |
+| `DATABASE_URL` | Without Docker | |
+| `POSTGRES_PASSWORD` | With Docker | |
+| `HF_TOKEN` | With `huggingface` | |
+| `AI_PROVIDER` | Optional | `local` |
+| `LOCAL_MODEL` | Optional | `Qwen/Qwen2.5-1.5B-Instruct` |
+| `HF_MODEL` | Optional | `Qwen/Qwen4-35B-A3B` |
+| `ACCESS_TOKEN_MINUTES` | Optional | `60` |
+| `DAILY_OPTIMIZATION_LIMIT` | Optional | `50` per user |
+
+## 🛡️ Built in
+
+- Argon2 password hashing and expiring JWT logins
+- History visible only to its owner
+- Daily limits that hold under concurrent requests
+- Failed AI calls that never use up the limit
+- One consistent error format across the API
+
+## 🗂️ Project structure
+
+```text
+apps/         Application entry point
+core/         Settings, security and errors
+database/     Connection and base model
+migrations/   Database schema history
+models/       Database tables
+routes/       API endpoints
+schemas/      Request and response shapes
+services/     Business logic and AI providers
+tests/        Automated tests
 ```
 
-Scores come from the model itself, so treat them as guidance.
+## 🧪 Testing
 
-Errors always use the same format:
-
-```json
-{"error": {"code": "not_found", "message": "Optimization not found", "details": []}}
-```
-
-## Tests
-
-The tests need a separate PostgreSQL database, because they delete its users. The AI models are mocked.
+- Runs against real PostgreSQL, with AI models mocked
+- Needs its own database, because tests delete its users
+- Reads a custom database address from `TEST_DATABASE_URL`
+- Runs on every push with GitHub Actions, along with a Docker check
 
 ```bash
 createdb prompt_optimizer_test
@@ -92,4 +182,6 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-Set `TEST_DATABASE_URL` if it is not at `postgresql://postgres:postgres@localhost:5432/prompt_optimizer_test`.
+## 👤 Author
+
+- **Hazam Liaqat** · [@Hazammm](https://github.com/Hazammm)
