@@ -44,7 +44,9 @@ class HuggingFaceOptimizer:
             content = response.json()["choices"][0]["message"]["content"]
         except (ValueError, LookupError, TypeError) as exc:
             raise AIResponseError from exc
-        return parse_result(content or "")
+        if not isinstance(content, str):
+            raise AIResponseError
+        return parse_result(content)
 
     async def close(self) -> None:
         await self._client.aclose()

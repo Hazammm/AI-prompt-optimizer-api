@@ -93,6 +93,7 @@ async def test_timeouts_are_not_retried() -> None:
         httpx.Response(200, text="not json"),
         httpx.Response(200, json={"choices": []}),
         httpx.Response(200, json={"choices": [{"message": {"content": None}}]}),
+        httpx.Response(200, json={"choices": [{"message": {"content": [{"text": "{}"}]}}]}),
     ],
 )
 async def test_unusable_responses_are_reported(response: httpx.Response) -> None:

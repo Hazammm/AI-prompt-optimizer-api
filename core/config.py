@@ -3,6 +3,7 @@ from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import make_url
 
 
 class Settings(BaseSettings):
@@ -26,10 +27,12 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def use_async_driver(cls, value: str) -> str:
-        for scheme in ("postgresql://", "postgres://"):
-            if value.startswith(scheme):
-                return value.replace(scheme, "postgresql+asyncpg://", 1)
-        return value
+        url = make_url(value).set(drivername="postgresql+asyncpg")
+        ssl_mode = url.query.get("sslmode")
+        url = url.difference_update_query(["sslmode", "channel_binding"])
+        if ssl_mode:
+            url = url.update_query_dict({"ssl": ssl_mode})
+        return url.render_as_string(hide_password=False)
 
 
 @lru_cache
