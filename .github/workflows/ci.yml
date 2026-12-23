@@ -48,3 +48,23 @@ jobs:
           alembic check
           alembic downgrade base
           alembic upgrade head
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Create environment file
+        run: |
+          sed -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" \
+              -e "s/^JWT_SECRET_KEY=.*/JWT_SECRET_KEY=$(openssl rand -hex 32)/" \
+              .env.example > .env
+      - run: docker compose up --build --detach --wait
+      - name: Check the running API
+        run: |
+          curl --fail --silent --show-error http://localhost:8000/health
+          curl --fail --silent --show-error http://localhost:8000/api/v1/auth/register \
+            --json '{"email": "ci@example.com", "password": "ci-only-password"}'
+          docker compose exec -T api python -c "from transformers import pipeline"
+      - if: failure()
+        run: docker compose logs
