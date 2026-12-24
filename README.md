@@ -169,16 +169,3 @@ services/     Business logic and AI providers
 tests/        Automated tests
 ```
 
-##  Testing
-
-- Runs against real PostgreSQL, with AI models mocked
-- Needs its own database, because tests delete its users
-- Reads a custom database address from `TEST_DATABASE_URL`
-- Runs on every push with GitHub Actions, along with a Docker check
-
-```bash
-createdb prompt_optimizer_test
-pip install -r requirements-dev.txt
-pytest
-```
-
